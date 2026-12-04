@@ -1,10 +1,10 @@
 package pl.piomin.services.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import pl.piomin.services.domain.Person;
@@ -12,8 +12,10 @@ import pl.piomin.services.repository.PersonRepository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -44,7 +46,7 @@ class PersonControllerWebMvcTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean
+    @MockitoBean
     private PersonRepository repository;
 
     private Person newPerson(Long id, String firstName, String lastName) {
@@ -91,11 +93,11 @@ class PersonControllerWebMvcTest {
     }
 
     @Test
-    void shouldReturnServerErrorWhenPersonNotFound() throws Exception {
+    void shouldFailWhenPersonNotFound() {
         when(repository.findById(999L)).thenReturn(Optional.empty());
 
-        mockMvc.perform(get(API_PATH + "/{id}", 999L))
-                .andExpect(status().isInternalServerError());
+        assertThatThrownBy(() -> mockMvc.perform(get(API_PATH + "/{id}", 999L)))
+                .hasRootCauseInstanceOf(NoSuchElementException.class);
 
         verify(repository, times(1)).findById(999L);
     }

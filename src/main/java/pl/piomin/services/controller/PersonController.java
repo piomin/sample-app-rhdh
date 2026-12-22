@@ -2,7 +2,9 @@ package pl.piomin.services.controller;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import pl.piomin.services.domain.Person;
 import pl.piomin.services.repository.PersonRepository;
 
@@ -12,7 +14,7 @@ import java.util.List;
 @RequestMapping("/api")
 public class PersonController {
 
-    private final Logger LOG = LoggerFactory.getLogger(PersonController.class);
+    private static final Logger LOG = LoggerFactory.getLogger(PersonController.class);
     private final PersonRepository repository;
 
     public PersonController(PersonRepository repository) {
@@ -21,12 +23,13 @@ public class PersonController {
 
     @GetMapping
     public List<Person> findAll() {
-        return (List<Person>) repository.findAll();
+        return repository.findAll();
     }
 
     @GetMapping("/{id}")
     public Person findById(@PathVariable("id") Long id) {
-        Person obj = repository.findById(id).orElseThrow();
+        Person obj = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR));
         LOG.info("Found: {}", obj.getId());
         return obj;
     }

@@ -1,6 +1,6 @@
 import http from 'k6/http';
 import { check } from 'k6';
-import { randomString } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
+import { randomIntBetween, randomString } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
 
 export const options = {
   duration: '60s',
@@ -16,6 +16,7 @@ export default function () {
   const payload = JSON.stringify({
       firstName: randomString(6),
       lastName: randomString(6),
+      age: randomIntBetween(10, 50),
       gender: 'MALE'
   });
 

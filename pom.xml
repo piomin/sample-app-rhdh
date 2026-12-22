@@ -70,7 +70,7 @@
         <dependency>
             <groupId>org.instancio</groupId>
             <artifactId>instancio-junit</artifactId>
-            <version>5.6.0</version>
+            <version>6.2.2</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -93,13 +93,6 @@
                         </configuration>
                     </execution>
                 </executions>
-            </plugin>
-            <plugin>
-                <groupId>io.github.git-commit-id</groupId>
-                <artifactId>git-commit-id-maven-plugin</artifactId>
-                <configuration>
-                    <failOnNoGitDirectory>false</failOnNoGitDirectory>
-                </configuration>
             </plugin>
         </plugins>
     </build>

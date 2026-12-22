@@ -14,7 +14,7 @@ import java.util.List;
 @RequestMapping("/api")
 public class PersonController {
 
-    private static final Logger LOG =LoggerFactory.getLogger(PersonController.class);
+    private static final Logger LOG = LoggerFactory.getLogger(PersonController.class);
     private final PersonRepository repository;
 
     public PersonController(PersonRepository repository) {
@@ -29,7 +29,7 @@ public class PersonController {
     @GetMapping("/{id}")
     public Person findById(@PathVariable("id") Long id) {
         Person obj = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Person not found: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR));
         LOG.info("Found: {}", obj.getId());
         return obj;
     }

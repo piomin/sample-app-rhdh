@@ -14,7 +14,7 @@ import java.util.List;
 @RequestMapping("/api")
 public class PersonController {
 
-    private final Logger LOG = LoggerFactory.getLogger(PersonController.class);
+    private static final Logger LOG = LoggerFactory.getLogger(PersonController.class);
     private final PersonRepository repository;
 
     public PersonController(PersonRepository repository) {
@@ -23,7 +23,7 @@ public class PersonController {
 
     @GetMapping
     public List<Person> findAll() {
-        return (List<Person>) repository.findAll();
+        return repository.findAll();
     }
 
     @GetMapping("/{id}")

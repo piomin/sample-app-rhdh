@@ -1,21 +1,19 @@
 package pl.piomin.services.controller;
 
-import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import pl.piomin.services.domain.Person;
 import pl.piomin.services.repository.PersonRepository;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -44,7 +42,7 @@ class PersonControllerWebMvcTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     @MockitoBean
     private PersonRepository repository;
@@ -93,11 +91,11 @@ class PersonControllerWebMvcTest {
     }
 
     @Test
-    void shouldFailWhenPersonNotFound() {
+    void shouldReturnServerErrorWhenPersonNotFound() throws Exception {
         when(repository.findById(999L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> mockMvc.perform(get(API_PATH + "/{id}", 999L)))
-                .hasRootCauseInstanceOf(NoSuchElementException.class);
+        mockMvc.perform(get(API_PATH + "/{id}", 999L))
+                .andExpect(status().isInternalServerError());
 
         verify(repository, times(1)).findById(999L);
     }
@@ -110,7 +108,7 @@ class PersonControllerWebMvcTest {
 
         mockMvc.perform(post(API_PATH)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.firstName").value("John"));
@@ -125,7 +123,7 @@ class PersonControllerWebMvcTest {
 
         mockMvc.perform(put(API_PATH)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isOk());
 
         verify(repository, times(1)).save(any(Person.class));
